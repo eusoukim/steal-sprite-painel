@@ -1,0 +1,25 @@
+name: Números do mapa
+on:
+  schedule:
+    - cron: "20 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: painel
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rodar
+        run: python3 robo/mapa.py
+      - name: Guardar
+        run: |
+          git diff --quiet mapa.json && exit 0
+          git config user.name "painel"
+          git config user.email "painel@users.noreply.github.com"
+          git commit -m "Números do mapa" mapa.json
+          git pull --rebase
+          git push

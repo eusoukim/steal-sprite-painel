@@ -1,0 +1,33 @@
+name: Códigos relâmpago
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Número do slot pra soltar agora (vazio = deixa o sorteio decidir)"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: painel
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rodar
+        run: python3 robo/soltar.py
+        env:
+          CHAVE_CODIGOS: ${{ secrets.CHAVE_CODIGOS }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          SLOT: ${{ inputs.slot }}
+      - name: Guardar
+        run: |
+          git diff --quiet historico.json && exit 0
+          git config user.name "painel"
+          git config user.email "painel@users.noreply.github.com"
+          git commit -m "Códigos relâmpago" historico.json
+          git pull --rebase
+          git push
