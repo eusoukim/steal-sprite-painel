@@ -1,12 +1,10 @@
-"""Solta um codigo relampago no Discord. Roda no GitHub Actions (.github/workflows/codigos.yml), so com o Python puro.
-
-Segredos do repositorio: CHAVE_CODIGOS (conteudo do chave_codigos.txt) e DISCORD_WEBHOOK (endereco do webhook do canal).
-Variavel SLOT: numero do slot para soltar na hora; vazia = decide sozinho se e quando soltar, pelas regras de evento.json.
+"""Solta um codigo relampago no Discord. Roda no GitHub Actions (.github/workflows/codigos.yml), com o segredo CHAVE_CODIGOS
+(conteudo do chave_codigos.txt). O endereco do webhook vem do cofre do painel, ou do segredo DISCORD_WEBHOOK se existir.
+Variavel SLOT: numero do slot para soltar na hora; vazia = decide sozinho se e quando soltar, pelas regras do painel.
 """
-import datetime as dt, hashlib, hmac, json, os, pathlib, random, time, urllib.request
+import datetime as dt, hashlib, hmac, json, os, random, time, urllib.request
 from zoneinfo import ZoneInfo
 
-RAIZ = pathlib.Path(__file__).resolve().parent.parent
 RODADAS_POR_HORA = 2     # o workflow roda 2 vezes por hora
 CORES = {"Comum": 0x8FA3B0, "Raro": 0x2D9CFF, "Épico": 0xB44DFF, "Lendário": 0xFFB020}
 
@@ -26,9 +24,8 @@ def hora_de_soltar(robo, historico, agora, sorteio=random.random):
     return sorteio() < robo["porDia"] / rodadas
 
 def main():
-    evento = json.loads((RAIZ / "evento.json").read_text(encoding="utf-8"))
-    arquivo = RAIZ / "historico.json"
-    historico = json.loads(arquivo.read_text(encoding="utf-8"))
+    from cofre import abrir, trancar
+    evento, historico = abrir("evento"), abrir("historico")
     slots, agora, pedido = evento["slots"], time.time(), os.environ.get("SLOT", "").strip()
     if pedido:
         slot = int(pedido)
@@ -41,13 +38,16 @@ def main():
         return
     dados = slots[slot - 1]
     texto, expira = codigo(os.environ["CHAVE_CODIGOS"].strip().encode(), slot, agora, dados["minutos"], evento["codigos"]["janelasValidas"])
+    webhook = os.environ.get("DISCORD_WEBHOOK", "").strip() or evento["cofre"]["webhook"]
+    if not webhook:
+        raise SystemExit("falta o webhook do Discord: coloque em Conexoes, no painel")
     corpo = {"embeds": [{"title": "CÓDIGO RELÂMPAGO!", "color": CORES.get(dados["raridade"], 0xFFFFFF),
         "description": f"# `{texto}`\n**{dados['raridade']}:** {dados['premio']}\nExpira <t:{expira}:R>"}]}
-    pedido_http = urllib.request.Request(os.environ["DISCORD_WEBHOOK"].strip() + "?wait=true", json.dumps(corpo).encode(),
+    pedido_http = urllib.request.Request(webhook + "?wait=true", json.dumps(corpo).encode(),
         {"Content-Type": "application/json", "User-Agent": "PainelDoEvento (github, 1.0)"})
     urllib.request.urlopen(pedido_http, timeout=20).read()
     historico.append({"quando": int(agora), "slot": slot, "premio": dados["premio"], "raridade": dados["raridade"], "codigo": texto, "expira": expira})
-    arquivo.write_text(json.dumps(historico[-300:], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    trancar("historico", historico[-300:])
     print("soltei o slot", slot)
 
 if __name__ == "__main__":

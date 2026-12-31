@@ -1,135 +1,109 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Painel do evento</title>
-<meta name="claude:search" content="Painel de controle de um evento de jogo, em vermelho de batalha com personagens de desenho. Mostra dez códigos de 8 dígitos que trocam sozinhos com contagem regressiva, copia ou solta um deles no Discord, e acompanha o histórico, a meta da comunidade, a votação da semana, os números do mapa e as etapas do evento.">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="arte/emblema.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
 <style>
-/* uma paleta só, a da tela de meta do jogo: vinho, vermelho, dourado e cartões creme */
-:root{--fundo:#3a0a14;--vinho:#570f1b;--verm:#d62b2b;--ouro:#ffc23d;--creme:#fff1d6;--tinta:#4a1210;--claro:#ffe9d2;--fraco:#f0b9a6;--verde:#3aa72c}
-*{box-sizing:border-box;min-width:0}
-body{color-scheme:dark;margin:0;background:var(--fundo);color:var(--claro);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num,button,.bt{font-family:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400}
-h1{font-size:clamp(36px,7vw,52px);line-height:1.05;margin:0}h2{font-size:30px;line-height:1.1;margin:0 0 14px}p{margin:0}
-.faixa{padding:clamp(26px,4vw,48px) max(5vw,16px)}.faixa>div{max-width:1180px;margin:auto}.vinho{background:var(--vinho)}
-button,.bt{min-height:44px;padding:8px 18px;border:3px solid #2a060d;border-radius:14px;background:var(--ouro);color:var(--tinta);font-size:17px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-button:hover,.bt:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:default}
-input{font:700 16px Nunito,sans-serif;min-height:44px;width:100%;padding:0 14px;border-radius:12px;border:3px solid #2a060d;background:#2a060d;color:var(--claro)}
+:root{--fundo:#3a0a14;--vinho:#570f1b;--poco:#26060d;--verm:#d62b2b;--ouro:#ffc23d;--creme:#fff1d6;--tinta:#4a1210;--claro:#ffe9d2;--fraco:#f0b9a6;--att:#1f7fe0;--meta:#d62b2b;--votacao:#9a35e0;--codigo:#c97700;--post:#1d8a6b;--outro:#6d6470}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{color-scheme:dark;margin:0;background:var(--fundo);color:var(--claro);font:500 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num,button,.bt{font-family:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0}h2{font-size:28px;line-height:1.1;margin:0}h3{font-size:20px;margin:0}p{margin:0}ul{list-style:none;margin:0;padding:0}
+main,.nav>div{max-width:1280px;margin:auto;padding-inline:max(3vw,14px)}main{padding-block:26px 70px}section{margin-bottom:46px}
+.topo{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+button,.bt{min-height:44px;padding:8px 16px;border:3px solid var(--poco);border-radius:14px;background:var(--ouro);color:var(--tinta);font-size:17px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button:hover,.bt:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:default}.sec{background:#7d1a29;color:var(--claro)}.perigo{background:var(--verm);color:#fff}
+input,select,textarea{font:700 16px Nunito,sans-serif;min-height:44px;width:100%;padding:8px 12px;border-radius:12px;border:3px solid #7d1a29;background:var(--poco);color:var(--claro)}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--ouro);margin:0}.creme input[type=checkbox]{color-scheme:light;accent-color:var(--verm)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}label{font-weight:800}small,.peq{font-size:14px;color:var(--fraco)}
-.creme{background:var(--creme);color:var(--tinta);border:4px solid var(--verm);border-radius:20px;padding:16px}.creme small,.creme .peq{color:#8a4a3a}
+.creme{background:var(--creme);color:var(--tinta);border:4px solid var(--verm);border-radius:18px;padding:14px}.creme small,.creme .peq{color:#8a4a3a}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px}.grande{font-size:40px;line-height:1.05}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <style>
-header{background:radial-gradient(ellipse at 50% 20%,#ff9636,#e32c22 42%,#960c1e 100%);display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;padding:22px max(3vw,12px) 0;border-bottom:8px solid var(--ouro)}
-header img{width:100%;max-width:330px;display:block}header img:last-child{justify-self:end}
-header div{text-align:center;padding-bottom:22px;color:#fff;text-shadow:0 3px 0 #700814}header p{font-weight:800;font-size:18px}
-@media(max-width:720px){header{grid-template-columns:1fr 1fr}header div{grid-column:1/-1;grid-row:1;padding:0}}
+header{background:radial-gradient(ellipse at 50% 20%,#ff9636,#e32c22 42%,#960c1e 100%);display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;padding:14px max(3vw,12px) 0}
+header img{width:100%;max-width:230px;display:block}header img:last-child{justify-self:end}header div{text-align:center;padding-bottom:16px;color:#fff;text-shadow:0 3px 0 #700814}header p{font-weight:800}
+@media(max-width:640px){header img{display:none}header{grid-template-columns:1fr}}
+.nav{background:var(--poco);border-block:5px solid var(--ouro);position:sticky;top:0;z-index:5}.nav>div{display:flex;gap:6px;overflow-x:auto;padding-block:8px}.nav a{flex:none;color:var(--claro);font:400 18px "Lilita One",sans-serif;text-decoration:none;padding:9px 16px;border-radius:12px}.nav a[aria-current]{background:var(--verm);color:#fff}
+#tranca{max-width:520px;margin:40px auto;display:grid;gap:12px}.linha{display:flex;gap:10px;align-items:center}
+#aviso{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ouro);color:var(--tinta);font-weight:800;border-radius:14px;padding:12px 18px;z-index:30;max-width:min(92vw,620px);border:3px solid var(--poco)}#aviso:empty{display:none}
 </style>
-<header><img src="arte/time-a.png" alt=""><div><h1>Painel do evento</h1><p id="resumo">Carregando…</p></div><img src="arte/time-b.png" alt=""></header>
+<header><img src="arte/time-a.png" alt=""><div><h1>Painel do evento</h1><p id="resumo">Só pra equipe</p></div><img src="arte/time-b.png" alt=""></header>
+<nav class="nav" id="nav" hidden><div><a href="#plano">Plano</a><a href="#rotina">Rotina da semana</a><a href="#codigos">Códigos</a><a href="#meta">Meta e votação</a><a href="#mapa">Mapa</a><a href="#conexoes">Conexões</a></div></nav>
+<p id="aviso" role="status"></p>
+<main>
+<form id="tranca"><h2>Entrar</h2><label for="chave">Chave da equipe</label><input id="chave" type="password" autocomplete="off" spellcheck="false" placeholder="o que está no chave_codigos.txt"><label class="linha"><input id="guardar" type="checkbox" checked>Lembrar neste aparelho</label><button>Entrar</button><p id="dica" class="peq">Sem a chave, o site não mostra nada. Ela não sai do seu navegador.</p></form>
 
 <style>
-#tranca{display:grid;gap:8px;max-width:560px;margin-bottom:20px}.guarda{display:flex;gap:10px;align-items:center;font-weight:500}.guarda input{width:22px;min-height:22px;height:22px;accent-color:var(--ouro)}
-.topo{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;margin-bottom:16px}.topo h2{margin:0}
+#agora{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}#agora .num{font-size:24px;line-height:1.15;margin-block:2px 6px}#agora li{padding-block:3px}
+#regua{overflow-x:auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(168px,1fr);gap:6px;padding-bottom:12px;scroll-snap-type:x proximity}
+.dia{background:var(--vinho);border-radius:14px;padding:8px;min-height:230px;display:flex;flex-direction:column;gap:6px;scroll-snap-align:start;scroll-margin-left:0}.dia.hoje{background:#8d1a28;box-shadow:inset 0 0 0 3px var(--ouro)}.dia.foi{opacity:.62}.dia.dom{border-left:5px solid var(--ouro)}
+.dia>b{display:flex;justify-content:space-between;align-items:center;font-size:15px}.dia>b button{min-height:32px;width:36px;padding:0;font-size:20px}
+.item{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--creme);color:var(--tinta);border-left:8px solid var(--c);border-radius:10px;padding:7px 9px;font-weight:700;font-size:15px;line-height:1.25;overflow-wrap:anywhere}.item:focus-visible{outline:3px solid #fff}.item span{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:#7a3a2e}.item em{font-style:normal;color:var(--c);font-weight:800}.item.ok{text-decoration:line-through;opacity:.6}.item[data-auto]{cursor:default;background:#e9d3ee}
+#soltos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;margin-top:10px}
+</style>
+<div data-v="plano" hidden>
+<section><div class="topo"><h2>Agora</h2></div><div id="agora"></div></section>
+<section><div class="topo"><h2>Linha do tempo</h2><div class="linha"><button class="sec" id="irHoje" type="button">Hoje</button><button id="novo" type="button">Adicionar</button></div></div><div id="regua" tabindex="0" aria-label="Linha do tempo, dia a dia"></div>
+<div id="semData"><h3 style="margin-top:18px">Ainda sem data</h3><p class="peq">Clica num cartão pra marcar o dia.</p><div id="soltos"></div></div></section>
+</div>
+
+<style>
+#dias7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}@media(max-width:1000px){#dias7{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}}
+.col{background:var(--vinho);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}.col.hoje{background:#8d1a28;box-shadow:inset 0 0 0 3px var(--ouro)}
+.tar{display:grid;grid-template-columns:24px 1fr;gap:9px;align-items:start}.tar button{all:unset;cursor:pointer;font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.tar button:focus-visible{outline:3px solid #fff}.tar small{display:block}.tar.ok button{text-decoration:line-through;opacity:.6}.col>.mais{margin-top:auto;min-height:36px;font-size:15px}
+.trilho{height:20px;border-radius:12px;background:var(--poco);overflow:hidden;margin-bottom:16px}.trilho i{display:block;height:100%;background:var(--ouro)}
+</style>
+<div data-v="rotina" hidden><section><div class="topo"><h2 id="semTit"></h2><div class="linha"><button class="sec" id="semAnt" type="button" aria-label="Semana anterior">Anterior</button><button class="sec" id="semHoje" type="button">Esta semana</button><button class="sec" id="semProx" type="button" aria-label="Próxima semana">Próxima</button></div></div>
+<p id="semRes" style="margin-bottom:8px"></p><div class="trilho" aria-hidden="true"><i id="semBar"></i></div><div id="dias7"></div><p class="peq" style="margin-top:14px">Cada semana começa com a rotina limpa. Clica no texto pra mudar a tarefa, o dia ou quem cuida.</p></section></div>
+
+<style>
+#slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}@media(min-width:1080px){.slot:last-child:nth-child(3n+1){grid-column:1/-1}}
+.slot{border-color:var(--cor);display:grid;gap:7px}.slot .l{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.rar{background:var(--cor);color:#fff;border-radius:9px;padding:1px 10px;font-weight:800;font-size:14px}.slot .num{font-size:36px;line-height:1}.acoes{display:flex;gap:8px}.acoes button{flex:1;font-size:16px;padding:6px 10px}
 .tempo{height:10px;border-radius:9px;background:#e8cfa8;overflow:hidden}.tempo i{display:block;height:100%;background:var(--cor)}
-#slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
-.slot{border-color:var(--cor);display:grid;gap:8px}.slot .l{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.rar{background:var(--cor);color:#fff;border-radius:9px;padding:1px 10px;font-weight:800;font-size:14px}.slot b{font-weight:800}
-.slot .num{font-size:38px;line-height:1;letter-spacing:.02em}.acoes{display:flex;gap:8px}.acoes button{flex:1;font-size:16px;padding:6px 10px}.solta{background:var(--verm);color:#fff}
-@media(min-width:1130px){.slot:last-child:nth-child(3n+1){grid-column:1/-1}}
+#hist{display:grid;gap:8px}#hist li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--vinho);border-radius:14px;padding:9px 14px}#hist .num{font-size:19px}
 </style>
-<section class="faixa"><div>
-<form id="tranca"><label for="chave">Chave dos códigos</label><input id="chave" type="password" autocomplete="off" spellcheck="false" placeholder="conteúdo do chave_codigos.txt">
-<label class="guarda"><input id="guardar" type="checkbox" checked>Lembrar neste aparelho</label><small id="dica">Sem a chave, os códigos ficam escondidos. Ela não sai do seu navegador.</small></form>
-<div class="topo"><h2>Códigos de agora</h2><button id="sortear" type="button" disabled>Sortear um pelas chances</button></div>
-<div id="slots"></div><p id="aviso" role="status" style="min-height:24px;margin-top:14px;font-weight:800"></p>
-</div></section>
+<div data-v="codigos" hidden>
+<section><div class="topo"><h2>Códigos de agora</h2><button class="sec" id="sortear" type="button">Sortear um pelas chances</button></div><div id="slots"></div></section>
+<section class="dois"><div><h2 style="margin-bottom:12px">Já saíram</h2><p id="contagem" style="margin-bottom:12px"></p><ul id="hist"></ul></div>
+<div><h2 style="margin-bottom:12px">Robô</h2><p class="num grande" id="roboEst"></p><p id="roboTxt" style="margin-block:6px 14px"></p><div class="linha"><button id="roboLiga" type="button"></button><button class="sec" id="roboEd" type="button">Mudar horários</button></div></div></section>
+</div>
 
 <style>
-.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px}
-#hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}#hist li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#420b16;border-radius:14px;padding:10px 14px}#hist .num{font-size:19px}
-.tri{height:44px;border-radius:22px;border:5px solid #2a060d;box-shadow:0 0 0 3px var(--ouro);background:#3c0812;overflow:hidden;margin:16px 3px}.tri i{display:block;height:100%;background:repeating-linear-gradient(115deg,#ff8a24 0 16px,#ffb23a 16px 32px)}
-#marcos{list-style:none;margin:0;padding:0;display:grid;gap:8px}#marcos li{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center}#marcos img{width:40px;display:block}#marcos .num{font-size:19px}
-.grande{font-size:44px;line-height:1.05}
+.tri{height:44px;border-radius:22px;border:5px solid var(--poco);box-shadow:0 0 0 3px var(--ouro);background:#3c0812;overflow:hidden;margin:16px 3px}.tri i{display:block;height:100%;border-radius:17px;background:repeating-linear-gradient(115deg,#ff8a24 0 16px,#ffb23a 16px 32px)}
+#marcos{display:grid;gap:8px}#marcos li{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center}#marcos img{width:40px;display:block}#marcos .num{font-size:19px}
+#semana{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:16px 0 8px}#semana span{height:30px;border-radius:8px;background:var(--poco);position:relative;overflow:hidden}#semana i{position:absolute;inset-block:0;background:var(--verm)}#semana em{position:absolute;inset-block:0;width:4px;background:#fff}#semana b{font-size:13px;text-align:center}
 </style>
-<section class="faixa vinho"><div class="dois">
-<div><h2>Meta da comunidade</h2><p class="num grande" id="metaNum"></p><div class="tri"><i id="metaBarra"></i></div><p id="metaFalta" style="margin-bottom:14px"></p><ul id="marcos"></ul><p class="peq" id="metaNota" style="margin-top:12px"></p></div>
-<div><h2>Códigos que já saíram</h2><p id="contagem" style="margin-bottom:12px"></p><ul id="hist"></ul></div>
-</div></section>
+<div data-v="meta" hidden><section class="dois">
+<div><div class="topo"><h2>Meta da comunidade</h2><button id="metaEd" type="button">Atualizar total</button></div><p class="num grande" id="metaNum"></p><div class="tri"><i id="metaBarra"></i></div><p id="metaFalta"></p><p id="metaPrev" style="margin-block:4px 14px;font-weight:800"></p><ul id="marcos"></ul><p class="peq" id="metaNota" style="margin-block:12px"></p><button class="sec" id="marcosEd" type="button">Mudar as metas</button></div>
+<div><div class="topo"><h2>Votação da semana</h2><button class="sec" id="votoEd" type="button">Mudar opções</button></div><p class="num grande" id="votoEstado"></p><p id="votoQuando"></p><div id="semana" aria-hidden="true"></div><p class="peq" id="votoOpc"></p></div>
+</section></div>
 
 <style>
-#semana{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:16px 0 8px}#semana span{height:30px;border-radius:8px;background:#22050b;position:relative;overflow:hidden}#semana i{position:absolute;inset-block:0;background:var(--verm)}#semana em{position:absolute;inset-block:0;width:4px;background:#fff}#semana b{font-size:13px;text-align:center}
-#etapas{list-style:none;margin:0;padding:0;display:grid;gap:10px}#etapas li{display:grid;grid-template-columns:28px 1fr;gap:12px;font-weight:700}#etapas i{width:28px;height:28px;border-radius:9px;border:3px solid var(--ouro)}#etapas .ok i{background:var(--ouro)}#etapas .ok{color:var(--fraco)}
+#numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#numeros .num{font-size:32px;line-height:1.1}
+#pulso{height:210px;display:flex;align-items:flex-end;gap:2px;background:var(--vinho);border-radius:16px;padding:30px 10px 0;overflow:hidden}#pulso i{flex:1;background:var(--ouro);border-radius:4px 4px 0 0;position:relative;min-height:2px}#pulso i[data-m]::before{content:"";position:absolute;left:50%;bottom:100%;width:12px;height:12px;margin:0 0 4px -6px;border-radius:50%;background:#fff;border:3px solid var(--verm)}
+#eixo{display:flex;justify-content:space-between;margin-top:6px}#dias{display:grid;gap:8px}#dias div{display:grid;grid-template-columns:52px 1fr 76px;gap:12px;align-items:center}#dias i{display:block;height:20px;border-radius:8px;background:var(--ouro)}
+.mapa{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-bottom:22px}@media(max-width:640px){.mapa{grid-template-columns:1fr}}
 </style>
-<section class="faixa"><div class="dois">
-<div><h2>Votação da semana</h2><p class="num grande" id="votoEstado"></p><p id="votoQuando"></p><div id="semana" aria-hidden="true"></div><p class="peq" id="votoOpc"></p></div>
-<div><h2>Etapas do evento</h2><ul id="etapas"></ul></div>
-</div></section>
+<div data-v="mapa" hidden>
+<section><div class="creme mapa"><div><h2>Steal a Sprite</h2><p>Código <b id="ilhaCod"></b></p><p class="peq" id="mapaNota"></p></div><div class="linha" style="flex-wrap:wrap"><a class="bt" id="gg" target="_blank" rel="noopener">Abrir no fortnite.gg</a><button class="sec" id="copiaIlha" type="button">Copiar código</button></div></div><div id="numeros"></div></section>
+<section id="secPulso"><h2 style="margin-bottom:4px">Jogadores por hora</h2><p style="margin-bottom:12px" id="pulsoTxt"></p><div id="pulso"></div><div id="eixo" class="peq"></div></section>
+<section id="secDias"><h2 style="margin-bottom:12px">Jogadores por dia</h2><div id="dias"></div></section>
+</div>
 
-<style>
-#mapa{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#mapa .num{font-size:32px;line-height:1.1}
-#dias{display:grid;gap:8px;margin-top:18px}#dias div{display:grid;grid-template-columns:52px 1fr 76px;gap:12px;align-items:center}#dias i{display:block;height:20px;border-radius:8px;background:var(--ouro)}
-details{margin-top:8px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;font-size:18px}details form{display:grid;gap:8px;max-width:560px}
-</style>
-<section class="faixa vinho"><div>
-<h2>Números do mapa</h2><p id="mapaNota" style="margin-bottom:14px"></p><div id="mapa"></div><div id="dias"></div>
-</div></section>
-<section class="faixa"><div>
-<details id="ajustes"><summary>Ajustes deste aparelho</summary><form id="fa"><label for="webhook">Webhook do canal no Discord</label><input id="webhook" type="password" autocomplete="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/…"><small>Serve pro botão Soltar. Quem tem esse endereço consegue postar no canal, então fica só no seu navegador.</small></form></details>
-<p class="peq" style="margin-top:10px">Prêmios, meta, votação e etapas vêm do arquivo evento.json. Mudou lá, mudou aqui.</p>
-</div></section>
+<style>.passos{display:grid;gap:18px;max-width:680px}.passos li{display:grid;gap:7px}.passos ol{margin:0;padding-left:22px}.passos a{color:var(--ouro)}</style>
+<div data-v="conexoes" hidden><section><h2 style="margin-bottom:8px">Conexões</h2><p style="margin-bottom:20px;max-width:680px">Só uma pessoa preenche isso, uma vez. Fica guardado trancado com a chave da equipe e passa a valer pros três.</p>
+<form id="fc"><ul class="passos">
+<li><label for="cToken">1. Permissão do GitHub, pra salvar as mudanças</label><div class="peq"><ol><li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">esta página do GitHub</a> e dá um nome qualquer.</li><li>Em Repository access, escolhe Only select repositories e marca steal-sprite-painel.</li><li>Em Permissions, adiciona Contents com Read and write.</li><li>Clica em Generate token e cola aqui.</li></ol></div><input id="cToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></li>
+<li><label for="cHook">2. Webhook do canal dos códigos</label><small>Onde os jogadores veem os códigos.</small><input id="cHook" type="password" autocomplete="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/…"></li>
+<li><label for="cEquipe">3. Webhook do canal privado da equipe</label><small>Resumo do dia às 10h e lembrete 1 hora antes do que estiver marcado.</small><input id="cEquipe" type="password" autocomplete="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/…"></li>
+<li><div class="linha"><button>Guardar pra equipe</button><button class="sec" id="sair" type="button">Sair deste aparelho</button></div></li></ul></form></section></div>
+</main>
 
-<script>{
-const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),COR={Comum:'#6d8290',Raro:'#1f7fe0','Épico':'#9a35e0','Lendário':'#e08a00'},DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
-const ler=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},grava=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
-const curto=n=>n>=1e6?(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':n>=1e3?(n/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':String(n);
-const falta=s=>{s=Math.max(0,Math.ceil(s));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+'d '+h+'h':h?h+'h '+m+'min':m+':'+String(s%60).padStart(2,'0')};
-/* HMAC-SHA-256, a mesma conta do codigos_relampago.verse */
-const enc=s=>[...new TextEncoder().encode(s)],K=[],H0=[];{let n=2;const fr=x=>((x-Math.floor(x))*4294967296)|0;while(K.length<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){if(H0.length<8)H0.push(fr(Math.sqrt(n)));K.push(fr(Math.cbrt(n)))}n++}}
-function sha(m){const l=m.length*8,b=[...m,128];while(b.length%64!==56)b.push(0);b.push(0,0,0,0,l>>>24&255,l>>>16&255,l>>>8&255,l&255);let H=[...H0];const r=(x,n)=>x>>>n|x<<32-n;
-for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<64;i++){if(i<16)w[i]=b[o+i*4]<<24|b[o+i*4+1]<<16|b[o+i*4+2]<<8|b[o+i*4+3];else{const x=w[i-15],y=w[i-2];w[i]=w[i-16]+(r(x,7)^r(x,18)^x>>>3)+w[i-7]+(r(y,17)^r(y,19)^y>>>10)|0}}
-let[a,B,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t=h+(r(e,6)^r(e,11)^r(e,25))+(e&f^~e&g)+K[i]+w[i]|0,u=(r(a,2)^r(a,13)^r(a,22))+(a&B^a&c^B&c)|0;h=g;g=f;f=e;e=d+t|0;d=c;c=B;B=a;a=t+u|0}
-H=[a,B,c,d,e,f,g,h].map((v,i)=>v+H[i]|0)}return H.flatMap(v=>[v>>>24,v>>>16&255,v>>>8&255,v&255])}
-const hmac=(k,m)=>{k=[...k];if(k.length>64)k=sha(k);while(k.length<64)k.push(0);return sha([...k.map(x=>x^92),...sha([...k.map(x=>x^54),...m])])};
-const codigo=(s,slot,j)=>{const h=hmac(enc(s),enc('SLOT_'+slot+'_'+j));return String((h[0]*16777216+h[1]*65536+h[2]*256+h[3])%1e8).padStart(8,'0')};self.__codigo=codigo;
+<style>dialog{border:4px solid var(--ouro);border-radius:22px;background:var(--fundo);color:var(--claro);padding:20px;width:min(94vw,520px);max-height:90vh;overflow:auto}dialog::backdrop{background:rgba(20,0,6,.75)}dialog form{display:grid;gap:12px}dialog label{display:grid;gap:5px}dialog label.linha{display:flex}.par{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fim{display:flex;flex-wrap:wrap;gap:10px}.fim .perigo{margin-left:auto}</style>
+<dialog id="caixa" aria-labelledby="cxTit"><form id="cxForm" method="dialog"><h2 id="cxTit"></h2><div id="cxCampos" style="display:grid;gap:12px"></div><div class="fim"><button id="cxOk">Salvar</button><button class="sec" id="cxNao" type="button">Cancelar</button><button class="perigo" id="cxFora" type="button">Apagar</button></div></form></dialog><datalist id="gente"></datalist>
 
-let ev=null,hist=[],atuais=[],janela='',chaveVista='';
-const chave=()=>$('chave').value.trim(),avisa=t=>{$('aviso').textContent=t},rar=r=>'<span class="rar" style="--cor:'+(COR[r]||'#555')+'">'+esc(r)+'</span>';
-const anuncio=(i,md)=>{const s=ev.slots[i],c=atuais[i];return'**CÓDIGO RELÂMPAGO!**\n# `'+c.codigo+'`\n**'+s.raridade+':** '+s.premio+'\nExpira <t:'+c.expira+':R>'};
-function desenhaSlots(){const tot=ev.slots.reduce((a,s)=>a+s.peso,0);$('slots').innerHTML=ev.slots.map((s,i)=>'<article class="creme slot" style="--cor:'+(COR[s.raridade]||'#555')+'"><div class="l">'+rar(s.raridade)+'<small>slot '+(i+1)+', chance '+Math.round(s.peso/tot*100)+'%</small></div><b>'+esc(s.premio)+'</b><div class="num" data-c="'+i+'">•••• ••••</div><div class="tempo"><i id="b'+i+'"></i></div><small id="q'+i+'"></small><div class="acoes"><button type="button" data-copia="'+i+'" disabled>Copiar anúncio</button><button type="button" class="solta" data-solta="'+i+'" disabled>Soltar</button></div></article>').join('')}
-function relogio(){if(!ev)return;const t=Date.now()/1000,s=chave(),ok=s.length>=16,V=ev.codigos.janelasValidas,j=ev.slots.map(x=>Math.floor(t/(x.minutos*60))).join();ev.slots.forEach((x,i)=>{const P=x.minutos*60,r=P-t%P;$('b'+i).style.width=r/P*100+'%';$('q'+i).textContent='Troca em '+falta(r)+'. Solto agora, vale '+Math.floor((r+(V-1)*P)/60)+' min.'});
-if(j!==janela||s!==chaveVista){janela=j;chaveVista=s;atuais=ok?ev.slots.map((x,i)=>{const P=x.minutos*60,k=Math.floor(t/P);return{codigo:codigo(s,i+1,k),expira:(k+V)*P}}):[];document.querySelectorAll('[data-c]').forEach(e=>{const c=atuais[e.dataset.c];e.textContent=c?c.codigo.slice(0,4)+' '+c.codigo.slice(4):'•••• ••••'});document.querySelectorAll('[data-copia],[data-solta],#sortear').forEach(b=>b.disabled=!ok);$('dica').textContent=ok?'Chave guardada só neste navegador.':'Sem a chave, os códigos ficam escondidos. Ela não sai do seu navegador.'}
-votacao(t)}
-function votacao(t){const v=ev.votacao,S=604800,n=x=>x.dia*86400+x.hora*3600+x.minuto*60,a=n(v.abre),f=n(v.fecha),ag=((t-3*3600+4*86400)%S+S)%S,dur=(f-a+S)%S,des=(ag-a+S)%S,hm=x=>DIA[x.dia]+' às '+x.hora+'h'+(x.minuto?String(x.minuto).padStart(2,'0'):'');
-const ab=des<dur;$('votoEstado').textContent=!v.ligada?'Desligada':ab?'Aberta, fecha em '+falta(dur-des):'Abre em '+falta(S-des);$('votoQuando').textContent='Abre '+hm(v.abre)+' e fecha '+hm(v.fecha)+', horário de Brasília.';$('votoOpc').textContent=v.opcoes.join(' x ')+'. Os votos aparecem no Creator Portal, em Battle_Vote_Red e Battle_Vote_Blue.';
-if(!$('semana').children.length)$('semana').innerHTML=DIAS.map(()=>'<span></span>').join('')+DIAS.map(d=>'<b>'+d+'</b>').join('');
-[...$('semana').children].slice(0,7).forEach((e,d)=>{const i=d*86400,ini=Math.max(a,i),fi=Math.min(a+dur,i+86400);e.innerHTML=(fi>ini?'<i style="left:'+(ini-i)/864+'%;width:'+(fi-ini)/864+'%"></i>':'')+(ag>=i&&ag<i+86400?'<em style="left:'+(ag-i)/864+'%"></em>':'')})}
-function fixos(){const m=ev.meta,M=m.marcos,alvo=M[M.length-1].valor,feitos=M.filter(x=>m.total>=x.valor).length,prox=M[feitos];$('metaNum').textContent=curto(m.total)+' de '+curto(alvo);$('metaBarra').style.width=Math.min(100,m.total/alvo*100)+'%';
-$('metaFalta').textContent=prox?'Faltam '+curto(prox.valor-m.total)+' '+m.unidade+' pra próxima: '+prox.premio+'.':'Meta batida!';$('marcos').innerHTML=M.map(x=>'<li><img src="arte/marco'+(m.total>=x.valor?'-feito':'')+'.png" alt="'+(m.total>=x.valor?'batida':'trancada')+'"><span>'+esc(x.premio)+'</span><span class="num">'+curto(x.valor)+'</span></li>').join('');
-$('metaNota').textContent=(m.exemplo?'Números de exemplo. ':'')+'Total lido em '+m.atualizado+'.';$('etapas').innerHTML=ev.etapas.map(e=>'<li class="'+(e.feito?'ok':'')+'"><i></i><span>'+esc(e.texto)+(e.quando?' <small>'+esc(e.quando)+'</small>':'')+'</span></li>').join('');
-$('resumo').textContent=ev.nome+(ev.robo.ligado?', robô ligado':', robô desligado')}
-function historico(){let meus=[];try{meus=JSON.parse(ler('painel-soltos'))||[]}catch(e){}const t=Date.now()/1000,L=[...hist,...meus].sort((a,b)=>b.quando-a.quando),hoje=new Date().toDateString(),h=L.filter(x=>new Date(x.quando*1000).toDateString()===hoje);
-$('contagem').textContent=L.length?'Hoje: '+h.length+'. No total: '+L.length+'.':'Nenhum ainda. O que você ou o robô soltar aparece aqui.';
-$('hist').innerHTML=L.slice(0,10).map(x=>{const d=new Date(x.quando*1000);return'<li>'+rar(x.raridade)+'<span>'+esc(x.premio)+'<br><small>'+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+(x.expira>t?', ainda vale':'')+'</small></span><span class="num">'+esc(x.codigo)+'</span></li>'}).join('')}
-function mapa(d){const v=(o,k)=>{const l=(o&&o[k])||[];return(Array.isArray(l)?l:l.intervals||[]).filter(x=>x.value!=null)};if(!d||!d.dia){$('mapaNota').textContent=ev.ilha?'O robô ainda não baixou os números.':'Coloque o código da ilha em "ilha", no evento.json, e o robô do GitHub baixa os números de hora em hora.';return}
-const u=k=>{const l=v(d.dia,k);return l.length?l[l.length-1].value:null},r=(d.dia.retention||[]).filter(x=>x.d1!=null).pop(),C=[['Jogadores no dia','uniquePlayers'],['Pico ao mesmo tempo','peakCCU'],['Partidas','plays'],['Minutos por jogador','averageMinutesPerPlayer'],['Favoritos','favorites']];
-$('mapaNota').textContent='Ilha '+d.ilha+', atualizado em '+new Date(d.quando*1000).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.';
-$('mapa').innerHTML=C.map(([n,k])=>{const x=u(k);return'<div class="creme"><div class="num">'+(x==null?'sem dado':curto(Math.round(x*10)/10))+'</div>'+n+'</div>'}).join('')+(r?'<div class="creme"><div class="num">'+esc(r.d1)+'</div>Voltaram no dia seguinte</div>':'');
-const l=v(d.dia,'uniquePlayers'),mx=Math.max(1,...l.map(x=>x.value));$('dias').innerHTML=l.map(x=>'<div><b>'+esc(x.timestamp.slice(8,10)+'/'+x.timestamp.slice(5,7))+'</b><i style="width:'+x.value/mx*100+'%"></i><span class="num">'+curto(x.value)+'</span></div>').join('')}
-
-let armado=-1,desarma;
-async function soltar(b){const i=+b.dataset.solta,w=$('webhook').value.trim();if(!/^https:\/\/(\w+\.)?discord(app)?\.com\/api\/webhooks\//.test(w)){$('ajustes').open=true;$('webhook').focus();avisa('Falta o webhook do Discord nos ajustes. Enquanto isso, dá pra usar Copiar anúncio.');return}
-if(armado!==i){document.querySelectorAll('[data-solta]').forEach(x=>x.textContent='Soltar');armado=i;b.textContent='Confirmar?';clearTimeout(desarma);desarma=setTimeout(()=>{armado=-1;b.textContent='Soltar'},4000);return}
-armado=-1;clearTimeout(desarma);b.textContent='Soltar';b.disabled=true;const s=ev.slots[i],c=atuais[i];
-try{const r=await fetch(w+(w.includes('?')?'&':'?')+'wait=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:anuncio(i)})});if(!r.ok)throw Error(r.status);let m=[];try{m=JSON.parse(ler('painel-soltos'))||[]}catch(e){}m.push({quando:Math.floor(Date.now()/1000),slot:i+1,premio:s.premio,raridade:s.raridade,...c});grava('painel-soltos',JSON.stringify(m.slice(-200)));historico();avisa('Código do slot '+(i+1)+' solto no Discord.')}
-catch(e){avisa('Não consegui postar no Discord ('+(e.message||'sem conexão')+'). Use Copiar anúncio e cole no canal.')}b.disabled=!atuais.length}
-$('slots').addEventListener('click',async e=>{const c=e.target.closest('[data-copia]'),s=e.target.closest('[data-solta]');if(s)soltar(s);if(c){try{await navigator.clipboard.writeText(anuncio(+c.dataset.copia));avisa('Anúncio do slot '+(+c.dataset.copia+1)+' copiado. É só colar no Discord.')}catch(x){avisa('Não deu pra copiar. O código é '+atuais[c.dataset.copia].codigo+'.')}}});
-$('sortear').addEventListener('click',()=>{let r=Math.random()*ev.slots.reduce((a,s)=>a+s.peso,0),i=0;while((r-=ev.slots[i].peso)>0&&i<ev.slots.length-1)i++;const b=document.querySelector('[data-solta="'+i+'"]');b.closest('article').scrollIntoView({block:'center'});b.focus();avisa('Saiu o slot '+(i+1)+': '+ev.slots[i].premio+'.')});
-$('chave').value=ler('painel-chave');$('webhook').value=ler('painel-webhook');
-const guardaChave=()=>grava('painel-chave',$('guardar').checked?chave():'');
-$('chave').addEventListener('input',()=>{guardaChave();relogio()});$('guardar').addEventListener('change',guardaChave);$('webhook').addEventListener('input',()=>grava('painel-webhook',$('webhook').value.trim()));for(const f of['tranca','fa'])$(f).addEventListener('submit',e=>e.preventDefault());
-const pega=async(a,p)=>{try{const r=await fetch(a+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});return r.ok?await r.json():p}catch(e){return p}};
-async function carrega(){const novo=await pega('evento.json',null);if(!novo){if(!ev)$('resumo').textContent='Não achei o evento.json. Recarregue a página.';return}const igual=JSON.stringify(novo)===JSON.stringify(ev);ev=novo;hist=await pega('historico.json',hist);if(!Array.isArray(hist))hist=[];if(!igual){desenhaSlots();janela=''}fixos();historico();mapa(await pega('mapa.json',null));relogio()}
-carrega();setInterval(relogio,500);setInterval(carrega,120000);
-}</script></body></html>
+<script src="painel.js?v=2"></script></body></html>

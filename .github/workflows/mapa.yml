@@ -13,8 +13,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - run: pip install -q --break-system-packages cryptography
       - name: Rodar
         run: python3 robo/mapa.py
+        env:
+          CHAVE_CODIGOS: ${{ secrets.CHAVE_CODIGOS }}
       - name: Guardar
         run: |
           git diff --quiet mapa.json && exit 0

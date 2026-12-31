@@ -1,20 +1,23 @@
 # Painel do evento do Steal a Sprite
 
-Site do evento e robô que solta os códigos relâmpago no Discord.
+Site da equipe: linha do tempo, rotina da semana, códigos relâmpago, meta, votação e números do mapa.
+Tudo que é da equipe fica trancado (`*.cripto.json`) e só abre com a chave da equipe, a mesma do `chave_codigos.txt`.
 
-## Ligar
+## Ligar (uma pessoa, uma vez)
 
-1. **Site:** Settings > Pages > Deploy from a branch > `main` / root. Em conta grátis, o Pages só funciona com o repositório público.
-2. **Segredos:** Settings > Secrets and variables > Actions > New repository secret
-   - `CHAVE_CODIGOS`: o conteúdo do `chave_codigos.txt`
-   - `DISCORD_WEBHOOK`: no Discord, Editar canal > Integrações > Webhooks > Copiar URL
-3. **Robô:** em `evento.json`, troque `"ligado": false` por `true`.
-4. **Números do mapa:** coloque o código da ilha em `"ilha"`, no `evento.json`.
+1. **Site:** Settings > Pages > Deploy from a branch > `main` / root.
+2. **Robô:** Settings > Secrets and variables > Actions > New repository secret. Nome `CHAVE_CODIGOS`, valor = o conteúdo do `chave_codigos.txt`.
+3. **Conexões:** abre o site, entra com a chave e preenche a aba Conexões (permissão do GitHub e webhooks do Discord).
 
-## Usar
+As outras pessoas só precisam do link e da chave.
 
-- Soltar um código na hora: botão Soltar no site, ou Actions > Códigos relâmpago > Run workflow, com o número do slot.
-- Prêmios, chances, meta, votação e etapas: `evento.json`. A ordem e os `minutos` dos slots são os mesmos do `codigos_relampago.verse`.
-- Horários do robô: `robo` no `evento.json` (`porDia` é uma média, o GitHub às vezes atrasa alguns minutos).
+## O que cada parte faz
 
-**Nunca suba o `chave_codigos.txt` pra cá.** Nada secreto fica neste repositório.
+- `index.html` e `painel.js`: o site.
+- `robo/soltar.py`: solta os códigos no Discord. `robo/avisos.py`: resumo do dia e lembretes no canal da equipe. Rodam 2 vezes por hora.
+- `robo/mapa.py`: guarda os números públicos do mapa em `mapa.json`, de hora em hora.
+- `robo/cofre.py`: abre e tranca os arquivos da equipe.
+
+A ordem e os `minutos` dos slots são os mesmos do `codigos_relampago.verse`.
+
+**Nunca suba o `chave_codigos.txt` pra cá.** Trocar a chave exige trancar os dois arquivos de novo com `robo/cofre.py` e mudar o Verse.
